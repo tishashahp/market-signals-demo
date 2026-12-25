@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market signals agent</title>
+<meta name="claude:search" content="An interactive walk-through of an agent that watches a stock portfolio, the companies connected to it, and the wider news. You pick a company, follow its links, watch a filing get judged, switch circles on and off on a phone screen, and see what news did to prices. White page with red, blue and amber metro lines.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f3f4f6);--soft:light-dark(#555,#b3b8c2);--line:light-dark(#d9d9d9,#343a45);--panel:light-dark(#f4f4f2,#191d25);
+--c1:#e6261f;--c2:#0a5cff;--c3:#ffb400;--t1:light-dark(#c41a14,#ff8079);--t2:light-dark(#0a4fd6,#86b0ff);--t3:light-dark(#7a5200,#ffc845)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1{font-weight:800;font-size:clamp(34px,5.4vw,52px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(27px,3.6vw,38px);line-height:1.1;letter-spacing:-.015em;text-wrap:balance}h3{font-weight:700;font-size:19px;line-height:1.3}
+a{color:inherit;text-underline-offset:3px}button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+section{padding:clamp(40px,6vw,76px) max(5vw,16px)}section>*{max-width:1140px;margin-inline:auto}
+.lead{max-width:66ch;margin:14px auto 26px 0;color:var(--soft)}.lead b{color:var(--ink)}
+section>.lead{margin-left:max(0px,calc((100% - 1140px)/2))}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,52px);align-items:start}
+section>p{max-width:1140px}.wide span{display:block;max-width:70ch}
+.alt{background:var(--panel)}.small{font-size:14.5px;color:var(--soft)}.src{font-size:14px;color:var(--soft)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.pick button{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 18px;font-weight:600}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+#top{padding-top:clamp(28px,4vw,52px);padding-bottom:36px}#top .two{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center}
+#top p{margin-top:18px;max-width:52ch}#top svg{display:block;width:100%;max-width:470px;margin-inline:auto;height:auto}
+#top svg text{font:600 15px Figtree,sans-serif;fill:var(--ink)}#top svg .h{font-weight:800;font-size:16px}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);display:flex;overflow-x:auto;padding:0 max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;padding:14px 16px 14px 0;font-size:15px;font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+@media(max-width:760px){#top .two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="top"><div class="two">
+ <div>
+  <h1>An agent that watches your stocks, and what surrounds them</h1>
+  <p>It reads company filings, connected companies, government news and deals. It works out what each one means for a portfolio, and sends only what matters to a phone.</p>
+  <p class="small">The portfolio here is made up. The companies, filings, news and prices are real and public, with links. The working agent is private and runs every day.</p>
+ </div>
+ <svg viewBox="0 0 440 430" role="img" aria-label="Three lines, for what you own, who they deal with and the wider world, joining into one message on a phone">
+  <g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M22 40V252L118 348H176" stroke="var(--c1)"/><path d="M168 40V270L196 298V312" stroke="var(--c2)"/><path d="M314 40V252L250 316V330" stroke="var(--c3)" />
+  </g>
+  <g fill="var(--bg)" stroke="var(--ink)" stroke-width="4"><circle cx="22" cy="92" r="8"/><circle cx="22" cy="144" r="8"/><circle cx="22" cy="196" r="8"/><circle cx="168" cy="92" r="8"/><circle cx="168" cy="144" r="8"/><circle cx="168" cy="196" r="8"/><circle cx="314" cy="92" r="8"/><circle cx="314" cy="144" r="8"/><circle cx="314" cy="196" r="8"/></g>
+  <text class="h" x="4" y="20">What you own</text><text class="h" x="150" y="20">Who they deal with</text><text class="h" x="314" y="20" >The wider town</text>
+  <text x="38" y="97">Voltamp</text><text x="38" y="149">Skipper</text><text x="38" y="201">Concord</text>
+  <text x="184" y="97">Customers</text><text x="184" y="149">Competitors</text><text x="184" y="201">Suppliers</text>
+  <text x="330" y="97">Government</text><text x="330" y="149">Deals</text><text x="330" y="201">World news</text>
+  <rect x="168" y="304" width="104" height="122" rx="16" fill="var(--ink)"/><rect x="177" y="315" width="86" height="100" rx="8" fill="var(--bg)"/>
+  <rect x="185" y="325" width="70" height="20" rx="5" fill="var(--c1)"/><rect x="185" y="352" width="54" height="9" rx="4" fill="var(--line)"/><rect x="185" y="368" width="70" height="9" rx="4" fill="var(--line)"/><rect x="185" y="384" width="42" height="9" rx="4" fill="var(--line)"/>
+  <text x="286" y="362">Two briefs a day,</text><text x="286" y="382">at most five alerts</text>
+ </svg>
+</div></section>
+<nav aria-label="Sections"><a href="#idea">Idea</a><a href="#own">Portfolio</a><a href="#around">Connections</a><a href="#town">Wider news</a><a href="#sources">Sources</a><a href="#signal">Signal</a><a href="#phone">Message</a><a href="#sheet">Spreadsheet</a><a href="#learn">Analysis</a><a href="#real">What is real</a></nav>
+
+<section id="idea"><div class="two">
+ <div><h2>It started with a deal you can't buy</h2>
+ <p class="lead" style="margin-bottom:0">In November 2026, Kotak's alternate assets arm put <b>₹325 crore into Gainwell</b>, a private manufacturing and mining equipment group. Gainwell isn't on the stock market. But money was moving into manufacturing and mining, and companies that are on the market would feel it.</p></div>
+ <div><h3>So the question was simple</h3><p style="margin-top:8px;font-size:21px;line-height:1.4">When something like this happens, which of the companies you own does it touch, and would you have heard about it?</p>
+ <p class="src" style="margin-top:14px"><a href="https://www.theweek.in/wire-updates/business/2026/11/12/kotak-alts-invests-rs-325-cr-in-gainwell-group.amp.html">The deal, 12 November 2026</a></p></div>
+</div></section>
+
+<section id="own" class="alt"><h2>Start with what you own</h2>
+<p class="lead">News matters first where your money is. So the agent begins with the portfolio, and not with all 5,000 listed companies. Pick one, and its connections and its filing change further down.</p>
+<div class="pick" id="who" role="group" aria-label="Company"></div><p id="whoText" style="font-size:20px" aria-live="polite"></p></section>
+
+<style>
+#lines{list-style:none;padding:0;position:relative}#lines::before{content:"";position:absolute;left:13px;top:22px;bottom:34px;width:10px;border-radius:9px;background:var(--c2)}
+#lines li{position:relative;padding:4px 0 24px 48px}#lines li::before{content:"";position:absolute;left:7px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
+#lines .kind{color:var(--t2);font-weight:700}#lines li p{margin-top:4px}
+.stack3{display:flex;height:46px;border-radius:6px;overflow:hidden;margin:16px 0 14px}.stack3 i{display:block}
+.key{list-style:none;padding:0;display:grid;gap:8px}.key b{font-size:24px;font-weight:800;margin-right:8px;font-variant-numeric:tabular-nums}.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px}
+</style>
+<section id="around"><h2>Then the companies around it</h2>
+<p class="lead">Think of the portfolio as a family. If your brother's boss gets fired, that affects your brother. In the same way, news about a customer, a supplier or a competitor can matter before your own company says anything.</p>
+<div class="two"><ul id="lines" aria-live="polite"></ul>
+<div><h3>How the real agent built its map</h3><p class="small" style="margin-top:6px">Claude read annual reports, investor presentations and results calls. Every link it suggested had to come with the line it was based on. A person decides what goes in.</p>
+<div class="stack3" aria-hidden="true"><i style="width:23.7%;background:var(--c2)"></i><i style="width:35.5%;background:var(--ink)"></i><i style="width:40.8%;background:var(--line)"></i></div>
+<ul class="key"><li><i style="background:var(--c2)"></i><b>210</b>approved and in use</li><li><i style="background:var(--ink)"></i><b>314</b>bank links, all thrown out</li><li><i style="background:var(--line)"></i><b>361</b>mostly weaker links, not reviewed yet and not used</li></ul></div></div></section>
+
+<style>
+#items{display:grid;gap:12px}#items button{text-align:left;width:100%;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:14px 16px}#items button[aria-pressed=true]{border-color:var(--c3);box-shadow:inset 0 0 0 2px var(--c3)}
+#items span{display:block;font-size:14.5px;color:var(--soft)}#items b{font-weight:700}
+#trace{border-top:11px solid var(--c3);padding-top:18px}#trace dt{font-weight:700;margin-top:14px}#trace dd{margin:2px 0 0}
+</style>
+<section id="town" class="alt"><h2>Then the town they live in</h2>
+<p class="lead">A new metro line changes things for everyone in town. Government decisions, import duties, private deals and world news work like that. No sector is picked in advance. <b>The signal comes first, then the agent works out who it touches.</b> Pick a piece of news.</p>
+<div class="two"><div id="items"></div><div id="trace" aria-live="polite"></div></div></section>
+
+<style>
+.src3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.src3>div{border-top:11px solid var(--c)}.src3 h3{margin:14px 0 8px}.src3 ul{padding-left:18px}.src3 li{margin-bottom:6px}
+.look{margin-top:44px}.look svg{width:100%;height:auto;display:block;margin-top:10px}.look svg text{font:600 14px Figtree,sans-serif;fill:var(--ink)}
+.pt{padding:12px 0;border-bottom:1px solid var(--line)}.pt q{display:block;color:var(--soft);margin-top:4px}
+@media(max-width:760px){.src3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="sources"><h2>If the sources are right, the rest is easy</h2>
+<p class="lead">Most of the thinking went here. Each source is there for a reason, and the company's own words come before anyone's opinion of them.</p>
+<div class="src3">
+ <div style="--c:var(--c1)"><h3>About what you own</h3><ul><li>Every filing on the two exchanges</li><li>Results calls, read in full</li><li>Mutual funds buying or selling, and changes in who owns the company</li><li>Promoters buying, selling or pledging shares</li><li>Large single trades, and exchange warning lists</li><li>Broker reports and price targets</li><li>Price, volume and how much was bought to keep</li></ul></div>
+ <div style="--c:var(--c2)"><h3>About who they deal with</h3><ul><li>Filings of approved customers, suppliers and competitors</li><li>Only news that counts, such as orders, results, plants, deals and drug inspections</li><li>Links between companies owned by the same promoter</li></ul></div>
+ <div style="--c:var(--c3)"><h3>About the town</h3><ul><li>Government press releases</li><li>Import duty investigations</li><li>Market and sector regulators</li><li>Deal news, including the venture capital association</li><li>World news on rates, oil and trade</li></ul></div>
+</div>
+<p class="wide" style="margin-top:26px"><span><b>Where it comes from.</b> Filings and prices come straight from the exchanges. Fund, ownership and broker data comes through Trendlyne. Government and deal news comes from the original sites.</span><span style="margin-top:12px"><b>Left out on purpose.</b> WhatsApp tips, because the point is to see what isn't in the chats. And scanning every listed company, because more news isn't better news.</span></p>
+<div class="two look">
+ <div><h3>Who is quietly buying</h3><p class="small">Voltamp Transformers. Over a year, Indian funds and institutions went from owning 29.7% to 35.5%, while foreign ones went from 22.9% to 20.5%.</p><svg id="funds" viewBox="0 0 500 220" role="img" aria-label="Indian institutions rose from 29.7 to 35.5 percent, foreign institutions fell from 22.9 to 20.5 percent"></svg><p class="src"><a id="fundsSrc">Quarterly ownership filings</a>. The real agent also checks mutual funds every month.</p></div>
+ <div><h3>What management said on the call</h3><p class="small" id="callWhen"></p><div id="call"></div><p class="src" style="margin-top:10px"><a id="callSrc">Transcript, made automatically</a>. The real agent reads the transcript the company files.</p></div>
+</div></section>
+
+<style>
+.paper{background:#fff;color:#111;border:1px solid var(--line);padding:24px;font-size:18px;line-height:1.7;box-shadow:0 10px 26px rgb(0 0 0/.12)}.paper mark{background:#ffe08a;color:#111;padding:1px 3px}.paper p{margin-bottom:10px;font-size:14.5px;color:#555}
+.verdict{border-left:0;padding:0}.verdict strong{display:block;font-size:30px;line-height:1.15;font-weight:800}.verdict .lamp{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:10px;border:3px solid var(--ink)}
+.rows{display:grid;gap:8px;margin-top:22px}.rows div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;padding:10px 12px;border-radius:8px;color:var(--soft)}.rows div.on{background:var(--ink);color:var(--bg)}.rows b{font-weight:700}
+.try{margin-top:46px;border-top:1px solid var(--line);padding-top:30px}.try label{display:block;margin-top:14px;font-weight:600}.try input[type=range]{width:100%;height:44px;accent-color:var(--c1)}.try select{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg)}
+</style>
+<section id="signal" class="alt"><h2>What counts as a signal</h2>
+<p class="lead">Claude reads the filing and pulls out the facts. <b>Every number must come with the exact words it came from, or it is dropped.</b> Then fixed rules decide how urgent it is. An order is judged by its size against the company's yearly revenue, because ₹300 crore is huge for one company and nothing for another.</p>
+<div class="pick" id="files" role="group" aria-label="Filing"></div>
+<div class="two"><div class="paper" id="paper"></div><div class="verdict" id="verdict" aria-live="polite"></div></div>
+<div class="try two"><div><h3>Try your own</h3><label for="kind">Kind of news</label><select id="kind"><option value="order">Order win</option><option value="pledge">Promoter pledges shares</option><option value="inspection">US drug inspection</option><option value="routine">Routine notice</option></select><div id="controls"></div></div><div class="verdict" id="mine" aria-live="polite"></div></div></section>
+
+<style>
+.ph{width:min(100%,400px);margin-inline:auto;background:#111;border-radius:38px;padding:13px;box-shadow:0 20px 44px rgb(0 0 0/.25)}.scr{background:light-dark(#e9edf2,#1c222c);border-radius:27px;height:620px;overflow-y:auto;padding:14px 12px 22px}.scr h3{text-align:center;font-size:16px;padding:4px 0 10px}
+.msg{background:var(--bg);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:15.5px;line-height:1.45;border-left:7px solid var(--c)}.msg time{display:block;font-size:13.5px;color:var(--soft)}.msg b{font-weight:700}.msg .u{color:var(--t1);font-weight:800}.msg p{margin-top:5px}
+.sw{display:grid;gap:10px;margin:18px 0}.sw button{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:12px 16px;font-weight:600}.sw i{width:18px;height:18px;border-radius:50%;background:var(--c)}.sw [aria-pressed=false]{color:var(--soft)}.sw [aria-pressed=false] i{background:none;border:3px solid var(--c)}
+#missed{font-size:20px;line-height:1.4}
+</style>
+<section id="phone"><div class="two">
+ <div><h2>How it arrives</h2><p class="lead">Positions here are held for days or weeks, not minutes. So there's no live feed. One brief comes before the market opens and one after it closes. Only something serious comes straight away, never more than five times a day.</p>
+ <p>Switch a circle off to see what would be missed.</p><div class="sw" id="sw"></div><p id="missed" aria-live="polite"></p></div>
+ <div class="ph"><div class="scr" tabindex="0" aria-label="Messages on the phone"><h3>Signals</h3><div id="chat"></div></div></div>
+</div></section>
+
+<style>
+.book{background:#fff;color:#111;border:1px solid #bbb;font-size:15px}.book table{border-collapse:collapse;width:100%;min-width:660px;font-variant-numeric:tabular-nums}.book th,.book td{border:1px solid #d4d4d4;padding:8px 10px;text-align:right;white-space:nowrap}.book th{background:#ececec;font-weight:700}.book td:first-child,.book th:first-child,.book td:last-child,.book th:last-child{text-align:left}.book .new td{background:#e8f0ff}.scroll{overflow-x:auto}
+.bar2{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:16px}.bar2 label{font-weight:600}.bar2 input{display:block;width:120px;min-height:46px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 12px}.go{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:10px 20px;font-weight:700}.go:disabled{opacity:.45;cursor:default}
+</style>
+<section id="sheet" class="alt"><h2>The spreadsheet fills itself in</h2>
+<p class="lead">The levels used for trading live in an Excel dashboard and used to be typed in by hand for every stock. Now the day's prices load when the file is opened, and the owner's own formula works out the next day's levels for the whole list. The agent adds what it knows beside them, on a sheet of its own, and never touches the formula.</p>
+<div class="bar2"><button class="go" id="next">Open the file the next day</button><label for="gap">Your setting, in %<input id="gap" type="number" min="0.2" max="5" step="0.1" value="1"></label></div>
+<div class="scroll book" tabindex="0" aria-label="Spreadsheet"><table><thead><tr><th>Day</th><th>High</th><th>Low</th><th>Close</th><th>Upper level</th><th>Lower level</th><th>Volume vs usual</th><th>From the agent</th></tr></thead><tbody id="cells"></tbody></table></div>
+<p class="src" style="margin-top:12px"><a id="priceSrc">Real prices of Voltamp Transformers, December 2026</a>. The formula here is a simple stand-in, the average of the last three closes plus or minus your setting. The real one stays private. Usual volume is the average of the ten days before.</p></section>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-block:8px 46px}.nums b{display:block;font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pat{display:grid;gap:22px;margin:20px 0}.pat h3{margin-bottom:6px}.pb{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:10px;align-items:center;margin-top:5px}.pb div{height:26px;background:none;position:relative}.pb i{display:block;height:100%;border-radius:0 5px 5px 0}.pb span{font-weight:700;font-variant-numeric:tabular-nums}.pb.us i{height:12px;background:var(--line)}.pb.us div{height:12px}.pb.us span{font-weight:500;color:var(--soft);font-size:14.5px}
+.mv{margin-top:14px}.mv .pb{grid-template-columns:minmax(0,96px) minmax(0,1fr) 64px}.zero{position:relative;height:26px}.zero::before{content:"";position:absolute;left:40%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.zero i{position:absolute;top:0;height:100%;border-radius:4px}
+.list{padding-left:20px;margin-top:10px}.list li{margin-bottom:8px}
+@media(max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="learn"><h2>Then it checks what the news did</h2>
+<p class="lead">A signal is only useful if you know what usually follows it. So everything is kept, and filings and prices were filled in back to November 2022. These numbers come from the real agent, added up across all the stocks it follows.</p>
+<div class="nums"><div><b>4 years</b>of filings and prices, since November 2022</div><div><b>40,688</b>company filings on record</div><div><b>96</b>stocks tracked</div><div><b>12</b>monthly reports, one for each of the last 12 full months</div></div>
+<div class="two">
+ <div><h3>How often the stock beat the market after the news</h3><div class="pick" id="hz" role="group" aria-label="Time after the news" style="margin:14px 0 0"></div><div class="pat" id="pat" aria-live="polite"></div>
+ <p class="small">The thin bar is the same stocks on any ordinary day. Acquisitions, credit ratings, fundraising, dividends and resignations showed no clear pattern, and the agent says so.</p></div>
+ <div><h3>Was it the stock, the sector or the market?</h3><p style="margin-top:6px">Voltamp's order came after the market closed on 17 December. This is what happened next.</p>
+ <div class="mv" id="mv"></div>
+ <p style="margin-top:14px">On the first day the stock moved no more than the market did. Five trading days later it was well ahead, because the market and its own sector had fallen. That's the reverse of the usual pattern, and why one case is never treated as proof.</p>
+ <p class="src" style="margin-top:8px" id="mvSrc"></p>
+ <h3 style="margin-top:34px">And when there is no news</h3><p style="margin-top:6px">Since December 2025 the agent logged <b>396 unusually big moves</b>. In <b>150</b> of them it found no company news and no large trade in the five trading days before. Those get flagged too, because something moved the price and nobody has said what.</p></div>
+</div>
+<div class="two" style="margin-top:46px"><div><h3>What each monthly report answers</h3><ul class="list"><li>How the portfolio did against the market</li><li>Why the big movers moved, and whether volume was real buying</li><li>What each warning was followed by, 5 and 20 days later</li><li>How often the trading levels held the next day</li><li>What management promised on calls, and what changed since the last one</li><li>Which connected companies are getting busy</li></ul></div>
+<div><h3>What is running, and what comes next</h3><p style="margin-top:8px">The analysis is built, and is now being watched for a while before anyone leans on it. Next in line are a view of which sectors are heating up, a check on whether management did what it said, and a score for which signals turned out to be useful.</p>
+<p class="small" style="margin-top:12px"><b>Read these numbers as a guide.</b> They cover only the stocks followed today. Market index data for April 2024 to October 2025 is still missing, so news from those months isn't counted.</p></div></div></section>
+
+<section id="real" class="alt"><h2>What is real and what is sample</h2>
+<div class="two" style="margin-top:22px"><div><h3>Real</h3><ul class="list"><li>The companies, filings, orders, news and prices, each with its link</li><li>The rules that decide urgency, which run live on this page</li><li>The links between companies, each with a public source</li><li>The totals and patterns in the analysis, copied from the private agent</li></ul></div>
+<div><h3>Sample</h3><ul class="list"><li>The portfolio, chosen for this demo</li><li>The phone messages, written in the agent's format</li><li>The spreadsheet formula, a stand-in for a private one</li><li>What Claude read in each filing, saved beforehand. This page makes no live calls.</li></ul></div></div>
+<p class="wide" style="margin-top:28px"><span>Built by Tisha Shah with Claude Code. This shows how news is sorted. It isn't advice to buy or sell anything.</span></p></section>
+
+<script src="data.js"></script><script src="rules.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),D=DATA,co=Object.fromEntries(D.companies.map(c=>[c.id,c]));
+const html=(i,h)=>$(i).innerHTML=h,press=(box,k)=>[...$(box).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===String(k)));
+const buttons=(box,list,on)=>{html(box,list.map(([k,t])=>`<button data-k="${k}">${t}</button>`).join(''));$(box).onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.k)}};
+const link=(u,t)=>`<a href="${u}">${t}</a>`;
+
+// portfolio and connections
+let started=false;
+const follow=k=>{const c=co[k];press('who',k);if(started)file(D.filings.find(f=>f.company===k).id);html('whoText',`<b>${c.name}.</b> ${c.does}.`);
+ const l=D.links.filter(x=>x.of===k);
+ html('lines',l.length?l.map(x=>`<li><h3>${x.name}</h3><p><span class="kind">${x.type[0].toUpperCase()+x.type.slice(1)}, ${x.strength} strength.</span> ${x.evidence}</p><p class="src">${x.why} ${link(x.source,'Source')}</p></li>`).join('')
+ :`<li><h3>No confirmed link yet</h3><p>No link in this demo has a source to back it, so none is shown. The agent doesn't guess.</p><p class="src">Pick Voltamp or Skipper to see a map.</p></li>`)};
+buttons('who',D.companies.map(c=>[c.id,c.name]),follow);
+
+// wider news
+html('items',D.town.map((t,i)=>`<button data-k="${i}"><span>${t.from}, ${t.date}</span><b>${t.title}</b></button>`).join(''));
+const town=i=>{const t=D.town[i];press('items',i);html('trace',`<h3>${t.title}</h3><dl style="margin:0"><dt>Company named in it</dt><dd>${t.names||'None that matters here'}</dd><dt>Sector it points to</dt><dd>${t.sector}</dd><dt>Who it touches</dt><dd>${t.trace}</dd><dt>What the agent does</dt><dd>${t.outcome}</dd></dl><p class="src" style="margin-top:14px">${link(t.source,'Source')}</p>`)};
+$('items').onclick=e=>{const b=e.target.closest('button');if(b)town(b.dataset.k)};
+
+// ownership chart and call
+{const f=D.funds,x=i=>46+i*92,y=v=>200-(v-16)*8.4,ln=(a,c)=>`<path d="M${a.map((v,i)=>x(i)+' '+y(v)).join('L')}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`+a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="6" fill="var(--bg)" stroke="${c}" stroke-width="4"/>`).join('');
+ html('funds',ln(f.domestic,'var(--c1)')+ln(f.foreign,'var(--ink)')+f.quarters.map((q,i)=>`<text x="${x(i)}" y="216" text-anchor="middle">${q}</text>`).join('')+`<text x="30" y="${y(f.domestic[0])-16}">Indian ${f.domestic[0].toFixed(1)}%</text><text x="444" y="${y(f.domestic[4])+5}" >${f.domestic[4].toFixed(1)}%</text><text x="30" y="${y(f.foreign[0])+26}">Foreign ${f.foreign[0].toFixed(1)}%</text><text x="444" y="${y(f.foreign[4])+5}">${f.foreign[4].toFixed(1)}%</text>`);$('fundsSrc').href=f.source}
+$('callWhen').textContent=D.call.company+'. '+D.call.when+'.';$('callSrc').href=D.call.source;
+html('call',D.call.points.map(([a,b,q])=>`<div class="pt"><b>${a}.</b> ${b}${q?`<q>${q}</q>`:''}</div>`).join(''));
+
+// signal
+const tiers={urgent:['Urgent alert','Sent straight away'],brief:['In the brief','Waits for the morning or evening brief'],also:['One line in the brief','Listed under also filed'],stored:['Stored only','Kept in the record, never sent']},lamp={urgent:'var(--c1)',brief:'var(--c3)',also:'var(--line)',stored:'transparent'};
+const verdict=d=>`<strong><span class="lamp" style="background:${lamp[d.tier]}"></span>${tiers[d.tier][0]}</strong><p style="margin-top:10px;font-size:19px">${d.reason}.</p><div class="rows">${Object.keys(tiers).map(t=>`<div class="${t===d.tier?'on':''}"><b>${tiers[t][0]}</b><span>${tiers[t][1]}</span></div>`).join('')}</div>`;
+const judge=f=>decide({...f,revenue:co[f.company].revenue});
+const file=k=>{const f=D.filings.find(x=>x.id===k);press('files',k);html('paper',`<p>${co[f.company].name}, ${f.date}. From the filing</p>${f.text.map(t=>t[0]==='*'?`<mark>${t.slice(1)}</mark>`:t).join('')}<p style="margin:16px 0 0">${link(f.source,'Open the filing')}</p>`);html('verdict',verdict(judge(f)))};
+buttons('files',D.filings.map(f=>[f.id,co[f.company].name]),file);
+const range=(id,t,min,max,v,step=1)=>`<label for="${id}">${t}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}">`;
+const forms={order:()=>range('v','Order size','5','600','100',5)+`<p class="small">For a company with ₹2,000 crore of yearly revenue.</p>`,pledge:()=>range('after','Share of the promoter\'s holding now pledged',0,100,35)+range('rise','Rise in this filing',0,40,5),inspection:()=>`<label for="outcome">Result</label><select id="outcome"><option value="observations">Problems listed by the inspector</option><option value="warning">Warning letter</option><option value="clean">Inspection closed</option></select>`+range('count','Number of problems',1,12,4),routine:()=>`<p class="small" style="margin-top:14px">A newspaper advertisement, a change of office address, a trading window notice.</p>`};
+const mine=()=>{const n=i=>+$(i).value,k=$('kind').value;let s={type:k},say='';
+ if(k==='order'){s.value=n('v');s.revenue=2000;say=`₹${s.value} crore order`}
+ if(k==='pledge'){s.after=n('after');s.rise=Math.min(n('rise'),s.after);say=`${s.after}% pledged, up ${s.rise} points`}
+ if(k==='inspection'){s.outcome=$('outcome').value;s.count=n('count');$('count').disabled=s.outcome!=='observations';say=s.outcome==='observations'?`${s.count} ${s.count===1?'problem':'problems'} listed`:$('outcome').selectedOptions[0].text}
+ html('mine',`<p style="margin-bottom:8px;font-weight:600">${say||'Routine notice'}</p>`+verdict(decide(s)))};
+const form=()=>{html('controls',forms[$('kind').value]());mine()};$('kind').onchange=form;$('controls').oninput=mine;
+
+// phone
+const cir=[[1,'What you own','var(--c1)'],[2,'Who they deal with','var(--c2)'],[3,'The wider town','var(--c3)']],on={1:true,2:true,3:true};
+const phone=()=>{html('sw',cir.map(([n,t,c])=>`<button data-k="${n}" aria-pressed="${on[n]}" style="--c:${c}"><i></i>${t}<span>${on[n]?'On':'Off'}</span></button>`).join(''));
+ const seen=D.messages.filter(m=>on[m.circle]),gone=D.messages.filter(m=>!on[m.circle]);
+ html('chat',seen.map(m=>`<article class="msg" style="--c:${cir[m.circle-1][2]}"><time>${m.when}</time>${m.urgent?'<span class="u">Urgent. </span>':''}<b>${m.company}</b><p>${m.text}</p><p><b>What it means.</b> ${m.means==='@pct'?judge(D.filings.find(f=>f.id===m.filing)).reason+'.':m.means}</p><p class="src">${link(m.source,'Source')}</p></article>`).join('')||'<p class="small" style="text-align:center;padding-top:40px">Nothing to send.</p>');
+ html('missed',gone.length?`<b>${gone.length} of ${D.messages.length} messages missed.</b> ${on[2]?'':'With the second circle off, you would not know that Voltamp\'s competitor won ₹305 crore from the same buyer a day earlier.'}`:`<b>${D.messages.length} messages in three weeks,</b> two of them urgent.`)};
+$('sw').onclick=e=>{const b=e.target.closest('button');if(b){on[b.dataset.k]=!on[b.dataset.k];phone();$('sw').querySelector(`[data-k="${b.dataset.k}"]`).focus()}};
+
+// spreadsheet
+const P=D.prices.rows,avg=a=>a.reduce((x,y)=>x+y,0)/a.length,num=v=>v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});let day=13;$('priceSrc').href=D.prices.source;
+const sheet=()=>{const g=Math.min(5,Math.max(.2,+$('gap').value||1))/100;html('cells',P.slice(day-3,day+1).map((r,j)=>{const i=day-3+j,m=avg(P.slice(i-2,i+1).map(x=>x[3])),v=r[4]/avg(P.slice(i-10,i).map(x=>x[4]));return`<tr class="${i===day?'new':''}"><td>${r[0]}</td><td>${num(r[1])}</td><td>${num(r[2])}</td><td>${num(r[3])}</td><td>${num(m*(1+g))}</td><td>${num(m*(1-g))}</td><td>${v.toFixed(1)}x</td><td>${r[0]==='16 Dec'?'Competitor Atlanta won ₹305 crore from GETCO':'Nothing in this demo'}</td></tr>`}).join(''));$('next').disabled=day===P.length-1;$('next').textContent=day===P.length-1?'You are up to date':'Open the file the next day'};
+$('next').onclick=()=>{if(day<P.length-1){day++;sheet()}};$('gap').oninput=sheet;
+
+// analysis
+const hzs=[['0','Same day'],['1','5 trading days'],['2','20 trading days']];
+const pat=h=>{press('hz',h);html('pat',D.patterns.map(p=>`<div><h3>${p.kind}</h3><p class="small">${p.cases} cases in ${p.stocks} stocks. ${p.holds[h]?'Held up in every check.':'No clear pattern.'}</p><div class="pb"><div><i style="width:${p.beat[h]}%;background:${p.holds[h]?'var(--c2)':'var(--soft)'}"></i></div><span>${p.beat[h]}%</span></div><div class="pb us"><div><i style="width:${p.usual[h]}%"></i></div><span>${p.usual[h]}%</span></div><p style="margin-top:6px">${p.says}</p></div>`).join(''))};
+buttons('hz',hzs,k=>pat(+k));
+{const a=D.after_order,ch=(o,k)=>(o[k]/o.before-1)*100,row=(n,v,c)=>`<div class="pb"><span>${n}</span><div class="zero"><i style="background:${c};${v<0?`right:60%;width:${-v*16}%`:`left:40%;width:${v*16}%`}"></i></div><span>${v>0?'+':'\u2212'}${Math.abs(v).toFixed(1)}%</span></div>`;
+ html('mv',[['day1','First day, 18 December'],['day5','After five trading days, 24 December']].map(([k,t])=>`<p style="margin-top:14px;font-weight:600">${t}</p>${row('Voltamp',ch(a.stock,k),'var(--c1)')}${row('Its sector',ch(a.sector,k),'var(--c2)')}${row('Market',ch(a.market,k),'var(--soft)')}`).join(''));
+ html('mvSrc',`Sector means the Nifty Capital Goods index (${link(a.sector_source,'17 December close')}) and market means the Nifty Smallcap 250. Voltamp's closing prices are from ${a.sources.map((u,i)=>link(u,['17 December','18 December','24 December'][i])).join(', ')}.`)}
+
+follow('voltamp');started=true;town(0);file('f1');form();phone();sheet();pat(0);
+}
+</script>
+</body>
+</html>
