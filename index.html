@@ -6,13 +6,13 @@
 <title>Market signals agent</title>
 <meta name="claude:search" content="An interactive walk-through of an agent that watches a stock portfolio, the companies connected to it, and the wider news. You pick a company, follow its links, watch a filing get judged, switch circles on and off on a phone screen, and see what news did to prices. White page with red, blue and amber metro lines.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f3f4f6);--soft:light-dark(#555,#b3b8c2);--line:light-dark(#d9d9d9,#343a45);--panel:light-dark(#f4f4f2,#191d25);
 --c1:#e6261f;--c2:#0a5cff;--c3:#ffb400;--t1:light-dark(#c41a14,#ff8079);--t2:light-dark(#0a4fd6,#86b0ff);--t3:light-dark(#7a5200,#ffc845)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Cambria,Caladea,Georgia,serif;overflow-x:clip}
 h1,h2,h3,p,ul{margin:0}h1{font-weight:800;font-size:clamp(34px,5.4vw,52px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
 h2{font-weight:800;font-size:clamp(27px,3.6vw,38px);line-height:1.1;letter-spacing:-.015em;text-wrap:balance}h3{font-weight:700;font-size:19px;line-height:1.3}
 a{color:inherit;text-underline-offset:3px}button,input,select{font:inherit;color:inherit}
@@ -35,7 +35,7 @@ section>p{max-width:1140px}.wide span{display:block;max-width:70ch}
 <style>
 #top{padding-top:clamp(28px,4vw,52px);padding-bottom:36px}#top .two{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center}
 #top p{margin-top:18px;max-width:52ch}#top svg{display:block;width:100%;max-width:470px;margin-inline:auto;height:auto}
-#top svg text{font:600 15px Figtree,sans-serif;fill:var(--ink)}#top svg .h{font-weight:800;font-size:16px}
+#top svg text{font:600 15px Cambria,Caladea,Georgia,serif;fill:var(--ink)}#top svg .h{font-weight:800;font-size:16px}
 nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);display:flex;overflow-x:auto;padding:0 max(5vw,16px,calc((100% - 1140px)/2));scrollbar-width:none}
 nav a{flex:none;padding:14px 16px 14px 0;font-size:15px;font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
 @media(max-width:760px){#top .two{grid-template-columns:minmax(0,1fr)}}
@@ -98,7 +98,7 @@ nav a{flex:none;padding:14px 16px 14px 0;font-size:15px;font-weight:600;text-dec
 
 <style>
 .src3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.src3>div{border-top:11px solid var(--c)}.src3 h3{margin:14px 0 8px}.src3 ul{padding-left:18px}.src3 li{margin-bottom:6px}
-.look{margin-top:44px}.look svg{width:100%;height:auto;display:block;margin-top:10px}.look svg text{font:600 14px Figtree,sans-serif;fill:var(--ink)}
+.look{margin-top:44px}.look svg{width:100%;height:auto;display:block;margin-top:10px}.look svg text{font:600 14px Cambria,Caladea,Georgia,serif;fill:var(--ink)}
 .pt{padding:12px 0;border-bottom:1px solid var(--line)}.pt q{display:block;color:var(--soft);margin-top:4px}
 @media(max-width:760px){.src3{grid-template-columns:minmax(0,1fr)}}
 </style>
