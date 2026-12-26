@@ -27,6 +27,11 @@ const DATA = {
      "source": "https://www.whalesbook.com/corporate-news/English/industrial-goodsservices/Skipper-Ltd-Hits-Record-FY26-Revenue-of-indian-rupee5553-Cr-Profit-Surges-42percent/69f9a55bd87e3288bea8d9d3"}
   ],
   "town": [
+    {"date": "12 Nov 2026", "from": "Deal news", "title": "Kotak puts ₹325 crore into Gainwell, a private equipment group",
+     "names": null, "sector": "Mining and construction equipment", "result": "kept",
+     "trace": "Gainwell isn't listed, and it names no company in this portfolio or connected to it. This portfolio has nothing in that sector either.",
+     "outcome": "Kept in the record under its sector. Nothing is sent. The deal came before the agent was running, so this shows what the same rules do with it.",
+     "source": "https://www.theweek.in/wire-updates/business/2026/11/12/kotak-alts-invests-rs-325-cr-in-gainwell-group.amp.html"},
     {"date": "18 Dec 2026", "from": "Government press release", "title": "Power Grid opens a 14 MW data centre at Manesar",
      "names": "Power Grid Corporation", "sector": "Data centres", "result": "sent",
      "trace": "It names Power Grid. Power Grid is a customer of Skipper, and Skipper is in the portfolio.",
